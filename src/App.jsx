@@ -178,6 +178,7 @@ function HomeScreen({ openMiniGame, openModal, showMissions, openWellbeing, open
 const missionGroups = [
   { title: 'งานที่ต้องทำ', items: [
     ['การบ้านสมการเชิงเส้น', 'โจทย์สมการเชิงเส้น · 20 ข้อ', 'ส่งแล้ว', 'green', 'book'],
+    ['แบบทดสอบท้าทายสมอง', '5 ด่าน · คอมโบและโบนัสคะแนน', '+80 แต้ม', 'cyan', 'brain'],
     ['เช็กความพร้อมการเรียน', 'คำถามสั้น ๆ ทุก 3–4 วัน', 'ทำแล้ว', 'rose', 'heart'],
     ['กิจกรรมความสนใจ', 'สำรวจอาชีพที่เหมาะกับคุณ', 'ทำแล้ว', 'violet', 'palette'],
   ]},
@@ -193,7 +194,7 @@ function MissionsScreen({ notify, openRewards, goHome, demo, onComplete }) {
   const [tab, setTab] = useState('ทั้งหมด')
   const completed = [...demo.completedMissions, ...(demo.wellbeing.updatedAt?['เช็กความพร้อมการเรียน']:[]), ...(demo.aptitude.result?['กิจกรรมความสนใจ']:[])]
   const allGroups = missionGroups.map((group,index)=>index===0?{...group,items:[...(demo.customAssignments||[]).map(item=>[item.title,`${item.subject} · กำหนด ${item.due}`,'ใหม่','cyan','clipboard']),...group.items]}:group)
-  const groups = allGroups.map(group=>({...group,items:group.items.filter(([name])=>tab==='ทั้งหมด'||(tab==='การบ้าน'&&!['เช็กความพร้อมการเรียน','กิจกรรมความสนใจ','อ่าน 20 นาที/วัน','ทดลองวิทย์แสนสนุก'].includes(name))||(tab==='แบบทดสอบ'&&['เช็กความพร้อมการเรียน','กิจกรรมความสนใจ'].includes(name))||(tab==='กิจกรรม'&&['อ่าน 20 นาที/วัน','ทดลองวิทย์แสนสนุก'].includes(name)))})).filter(group=>group.items.length)
+  const groups = allGroups.map(group=>({...group,items:group.items.filter(([name])=>tab==='ทั้งหมด'||(tab==='การบ้าน'&&!['แบบทดสอบท้าทายสมอง','เช็กความพร้อมการเรียน','กิจกรรมความสนใจ','อ่าน 20 นาที/วัน','ทดลองวิทย์แสนสนุก'].includes(name))||(tab==='แบบทดสอบ'&&['แบบทดสอบท้าทายสมอง','เช็กความพร้อมการเรียน','กิจกรรมความสนใจ'].includes(name))||(tab==='กิจกรรม'&&['อ่าน 20 นาที/วัน','ทดลองวิทย์แสนสนุก'].includes(name)))})).filter(group=>group.items.length)
   return <motion.div className="screen" key="missions" {...enter}>
     <div className="simple-top"><button className="icon-button" aria-label="กลับหน้าหลัก" onClick={goHome}><ArrowRight className="back" size={20} /></button><h2>ภารกิจประจำเดือน</h2><button className="icon-button" aria-label="เลือกเดือนภารกิจ" onClick={() => setMonthIndex(value => (value + 1) % months.length)}><CalendarDays size={19} /></button></div>
     <p className="month-label">{months[monthIndex]}</p>
@@ -286,20 +287,34 @@ function WellbeingScreen({ goHome, demo, onSave, openArticle }) {
 
 const rewardItems = [
   {name:'ชุดนักสำรวจ',cost:300,category:'ชุดแต่งตัว',preset:'a-0'},
+  {name:'ชุดนักวิทย์',cost:360,category:'ชุดแต่งตัว',preset:'a-2'},
   {name:'ชุดนักบินอวกาศ',cost:450,category:'ชุดแต่งตัว',preset:'a-7'},
+  {name:'ชุดนักประดิษฐ์',cost:420,category:'ชุดแต่งตัว',preset:'a-10'},
+  {name:'ชุดชมรมหุ่นยนต์',cost:520,category:'ชุดแต่งตัว',preset:'b-9'},
+  {name:'ชุดจอมเวทกาแล็กซี',cost:650,category:'ชุดแต่งตัว',preset:'e-11'},
   {name:'ธีมสวนดอกไม้',cost:250,category:'ธีมโปรไฟล์',icon:'heart'},
+  {name:'ธีมห้องสมุด',cost:260,category:'ธีมโปรไฟล์',icon:'book'},
+  {name:'ธีมแสงอาทิตย์',cost:280,category:'ธีมโปรไฟล์',icon:'star'},
+  {name:'ธีมโลกวิทยาศาสตร์',cost:320,category:'ธีมโปรไฟล์',icon:'brain'},
   {name:'ตรานักอ่าน',cost:180,category:'ตราความสำเร็จ',icon:'book'},
   {name:'ตรานักคิด',cost:220,category:'ตราความสำเร็จ',icon:'brain'},
-  {name:'ธีมแสงอาทิตย์',cost:280,category:'ธีมโปรไฟล์',icon:'star'},
+  {name:'ตราทำครบ 7 วัน',cost:240,category:'ตราความสำเร็จ',icon:'trophy'},
+  {name:'ตราเพื่อนใจดี',cost:200,category:'ตราความสำเร็จ',icon:'heart'},
+  {name:'คูปองขนม',cost:180,category:'คูปอง',icon:'star',repeatable:true},
+  {name:'คูปองเครื่องดื่ม',cost:240,category:'คูปอง',icon:'trophy',repeatable:true},
+  {name:'สิทธิ์เลือกกิจกรรม',cost:350,category:'คูปอง',icon:'palette',repeatable:true},
+  {name:'บัตรส่งงานช้า 1 วัน',cost:500,category:'คูปอง',icon:'clock',repeatable:true},
 ]
 
-function RewardsScreen({ goHome, points, spendPoints }) {
+function RewardsScreen({ goHome, points, spendPoints, demo }) {
   const [category,setCategory] = useState('ทั้งหมด')
+  const owned = new Set((demo.history||[]).filter(item=>item.type==='reward').map(item=>item.title.replace(/^แลก /,'')))
   const visible = rewardItems.filter(item=>category==='ทั้งหมด'||item.category===category)
   return <motion.div className="screen rewards-screen" key="rewards" {...enter}>
     <div className="simple-top rewards-top"><button className="icon-button" aria-label="กลับหน้าหลัก" onClick={goHome}><ArrowRight className="back" size={20}/></button><h2>ร้านแลกแต้ม</h2><PointsPill points={points}/></div>
-    <div className="reward-tabs" role="tablist" aria-label="หมวดของรางวัล">{['ทั้งหมด','ชุดแต่งตัว','ธีมโปรไฟล์','ตราความสำเร็จ'].map(label=><button role="tab" aria-selected={category===label} className={category===label?'active':''} key={label} onClick={()=>setCategory(label)}>{label}</button>)}</div>
-    <div className="reward-shop-grid">{visible.map(item=><article key={item.name}><div className="reward-product">{item.preset?<PresetAvatar preset={item.preset} size="reward" label={item.name}/>:<BloomIcon name={item.icon} size="lg" label={item.name}/>}</div><small>{item.category}</small><h3>{item.name}</h3><button disabled={points<item.cost} onClick={()=>spendPoints(item.cost,item.name)}><Star size={12} fill="currentColor"/> {item.cost} แต้ม</button></article>)}</div>
+    <section className="reward-featured glass"><MascotPose pose="reward" label="Bloom แนะนำรางวัล"/><div><small>รางวัลประจำสัปดาห์</small><b>สะสมอีก {Math.max(0,450-points).toLocaleString()} แต้ม ปลดล็อกชุดนักบินอวกาศ</b><span><i style={{width:`${Math.min(100,points/4.5)}%`}}/></span></div></section>
+    <div className="reward-tabs" role="tablist" aria-label="หมวดของรางวัล">{['ทั้งหมด','ชุดแต่งตัว','ธีมโปรไฟล์','ตราความสำเร็จ','คูปอง'].map(label=><button role="tab" aria-selected={category===label} className={category===label?'active':''} key={label} onClick={()=>setCategory(label)}>{label}</button>)}</div>
+    <div className="reward-shop-grid">{visible.map(item=>{const hasItem=!item.repeatable&&owned.has(item.name);return <article key={item.name} className={hasItem?'owned':''}><div className="reward-product">{item.preset?<PresetAvatar preset={item.preset} size="reward" label={item.name}/>:<BloomIcon name={item.icon} size="lg" label={item.name}/>}</div><small>{item.category}</small><h3>{item.name}</h3><button disabled={hasItem||points<item.cost} onClick={()=>spendPoints(item.cost,item.name)}>{hasItem?<><CheckCircle2 size={13}/> มีแล้ว</>:<><Star size={12} fill="currentColor"/> {item.cost} แต้ม</>}</button></article>})}</div>
   </motion.div>
 }
 
@@ -324,12 +339,13 @@ function ProfileScreen({ points = 0, openModal, demo, onClaimDaily }) {
 function StudentApp({ openModal, notify, points = 0, demo, onCompleteMission, onAIUsage, onClaimDaily, onWellbeing, spendPoints }) {
   const [active, setActive] = useState('home')
   const handleMission = (name,reward) => {
+    if (name === 'แบบทดสอบท้าทายสมอง') return openModal('knowledgeQuiz')
     if (name === 'เช็กความพร้อมการเรียน') return setActive('wellbeing')
     if (name === 'กิจกรรมความสนใจ') return openModal('aptitude')
     if (['อ่าน 20 นาที/วัน','ทดลองวิทย์แสนสนุก'].includes(name)) return onCompleteMission(name,reward)
     openModal('submit',{assignment:name})
   }
-  const screen = active === 'missions' ? <MissionsScreen notify={notify} openRewards={() => setActive('rewards')} goHome={() => setActive('home')} demo={demo} onComplete={handleMission} /> : active === 'ai' ? <AIScreen notify={notify} goHome={() => setActive('home')} demo={demo} onAIUsage={onAIUsage} /> : active === 'profile' ? <ProfileScreen points={points} openModal={openModal} demo={demo} onClaimDaily={onClaimDaily} /> : active === 'wellbeing' ? <WellbeingScreen goHome={()=>setActive('home')} demo={demo} onSave={onWellbeing} openArticle={()=>openModal('info',{title:'พักให้พอ แล้วค่อยไปต่อ',body:'พักสายตา 5 นาที ดื่มน้ำ และเลือกทำงานทีละชิ้น หากยังรู้สึกหนักเกินไป ลองบอกคุณครูหรือผู้ใหญ่ที่ไว้ใจได้'})}/> : active === 'rewards' ? <RewardsScreen goHome={()=>setActive('home')} points={points} spendPoints={spendPoints}/> : <HomeScreen points={points} demo={demo} openModal={openModal} showMissions={() => setActive('missions')} openWellbeing={()=>setActive('wellbeing')} openRewards={()=>setActive('rewards')} openMiniGame={() => openModal('aptitude')} />
+  const screen = active === 'missions' ? <MissionsScreen notify={notify} openRewards={() => setActive('rewards')} goHome={() => setActive('home')} demo={demo} onComplete={handleMission} /> : active === 'ai' ? <AIScreen notify={notify} goHome={() => setActive('home')} demo={demo} onAIUsage={onAIUsage} /> : active === 'profile' ? <ProfileScreen points={points} openModal={openModal} demo={demo} onClaimDaily={onClaimDaily} /> : active === 'wellbeing' ? <WellbeingScreen goHome={()=>setActive('home')} demo={demo} onSave={onWellbeing} openArticle={()=>openModal('info',{title:'พักให้พอ แล้วค่อยไปต่อ',body:'พักสายตา 5 นาที ดื่มน้ำ และเลือกทำงานทีละชิ้น หากยังรู้สึกหนักเกินไป ลองบอกคุณครูหรือผู้ใหญ่ที่ไว้ใจได้'})}/> : active === 'rewards' ? <RewardsScreen goHome={()=>setActive('home')} points={points} spendPoints={spendPoints} demo={demo}/> : <HomeScreen points={points} demo={demo} openModal={openModal} showMissions={() => setActive('missions')} openWellbeing={()=>setActive('wellbeing')} openRewards={()=>setActive('rewards')} openMiniGame={() => openModal('aptitude')} />
   return <div className="student-stage"><div className="aurora a1" /><div className="aurora a2" /><StudentShell active={active} setActive={setActive} openModal={openModal}><AnimatePresence mode="wait">{screen}</AnimatePresence></StudentShell></div>
 }
 
@@ -607,6 +623,42 @@ function WardrobeRoom({ current, currentPreset, onSave, close }) {
   </div>
 }
 
+const knowledgeQuestions = [
+  {subject:'คณิตศาสตร์',question:'ถ้า 3x + 5 = 20 แล้ว x เท่ากับเท่าไร?',options:['3','5','8','15'],answer:1,hint:'ย้าย 5 ไปอีกข้างก่อน แล้วหารด้วย 3'},
+  {subject:'วิทยาศาสตร์',question:'พืชใช้ก๊าซใดในการสังเคราะห์ด้วยแสง?',options:['ออกซิเจน','ไนโตรเจน','คาร์บอนไดออกไซด์','ไฮโดรเจน'],answer:2,hint:'พืชรับก๊าซนี้จากอากาศเพื่อสร้างอาหาร'},
+  {subject:'ภาษาไทย',question:'ข้อใดเป็นคำประสม?',options:['บ้านเรือน','รถไฟ','ดีดี','โต๊ะ'],answer:1,hint:'เกิดจากคำสองคำรวมกันและมีความหมายใหม่'},
+  {subject:'ภาษาอังกฤษ',question:'Choose the correct sentence.',options:['She go to school.','She goes to school.','She going school.','She gone school.'],answer:1,hint:'ประธานเอกพจน์ใน Present Simple เติม s ที่กริยา'},
+  {subject:'รอบตัว',question:'การแยกขยะข้อใดช่วยรีไซเคิลได้ดีที่สุด?',options:['รวมทุกอย่างในถุงเดียว','ล้างบรรจุภัณฑ์แล้วแยกประเภท','เผาขยะทั้งหมด','ทิ้งขยะเปียกรวมกับกระดาษ'],answer:1,hint:'ของสะอาดและแยกประเภทนำกลับมาใช้ได้ง่ายกว่า'},
+]
+
+function KnowledgeQuiz({ close, onSubmit, demo }) {
+  const alreadyDone=demo.submissions?.some(item=>item.assignment==='แบบทดสอบท้าทายสมอง')
+  const [step,setStep]=useState(0)
+  const [score,setScore]=useState(0)
+  const [combo,setCombo]=useState(0)
+  const [bestCombo,setBestCombo]=useState(0)
+  const [feedback,setFeedback]=useState(null)
+  const [complete,setComplete]=useState(null)
+  const item=knowledgeQuestions[step]
+  const choose=index=>{
+    if(feedback)return
+    const correct=index===item.answer
+    const nextCombo=correct?combo+1:0
+    if(correct)setScore(value=>value+1)
+    setCombo(nextCombo)
+    setBestCombo(value=>Math.max(value,nextCombo))
+    setFeedback({index,correct})
+  }
+  const next=()=>{
+    if(step<knowledgeQuestions.length-1){setStep(value=>value+1);setFeedback(null);return}
+    const reward=alreadyDone?0:30+(score*10)+(bestCombo>=3?20:0)
+    if(!alreadyDone)onSubmit('แบบทดสอบท้าทายสมอง',reward,{method:'quiz',methodLabel:'ทำแบบทดสอบ',fileName:`${score}/5 คะแนน`})
+    setComplete({reward})
+  }
+  if(complete)return <div className="quiz-complete"><motion.div initial={{scale:.72,rotate:-8}} animate={{scale:1,rotate:0}} transition={{type:'spring',stiffness:260,damping:18}}><MascotPose pose="celebrate" label="Bloom ฉลองผลแบบทดสอบ"/></motion.div><span>ผ่านครบ 5 ด่าน</span><h2>{score}/5 คะแนน</h2><p>{score===5?'เพอร์เฟกต์! ตอบถูกทุกข้อ':score>=3?'เยี่ยมมาก พร้อมไปด่านถัดไปแล้ว':'เก็บดาวไว้ แล้วกลับมาลองใหม่ได้'}</p><div className="quiz-result-stats"><div><small>คอมโบสูงสุด</small><b>×{bestCombo}</b></div><div><small>ดาวที่ได้</small><b>{score}</b></div><div><small>รางวัล</small><b>+{complete.reward}</b></div></div>{alreadyDone&&<small className="quiz-replay-note">รอบฝึกซ้ำไม่รับแต้มเพิ่ม</small>}<button className="modal-primary" onClick={close}>เก็บผลและกลับภารกิจ</button></div>
+  return <div className="knowledge-quiz"><div className="quiz-hud"><span>ด่าน {step+1}/{knowledgeQuestions.length}</span><b className={combo>=2?'hot':''}><Target size={14}/> คอมโบ ×{combo}</b><strong><Star size={13} fill="currentColor"/> {score}</strong></div><div className="quiz-progress"><motion.i style={{transformOrigin:'left'}} animate={{scaleX:(step+(feedback?1:0))/knowledgeQuestions.length}} transition={{duration:.28,ease}}/></div><AnimatePresence mode="wait"><motion.section key={step} className="quiz-card" initial={{opacity:0,x:20}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-20}} transition={{duration:.22}}><small>{item.subject}</small><h2>{item.question}</h2><div className="quiz-options">{item.options.map((option,index)=>{const state=feedback?(index===item.answer?'correct':index===feedback.index?'wrong':'muted'):'';return <button key={option} disabled={Boolean(feedback)} className={state} onClick={()=>choose(index)}><span>{String.fromCharCode(65+index)}</span><b>{option}</b>{state==='correct'&&<CheckCircle2 size={18}/>} {state==='wrong'&&<XCircle size={18}/>}</button>})}</div>{feedback&&<motion.div className={`quiz-feedback ${feedback.correct?'correct':'wrong'}`} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}><b>{feedback.correct?combo>=2?`คอมโบ ×${combo}!`:'ถูกต้อง!':'ยังไม่ใช่ ลองจำวิธีนี้ไว้'}</b><p>{item.hint}</p></motion.div>}</motion.section></AnimatePresence>{feedback&&<button className="modal-primary quiz-next" onClick={next}>{step===knowledgeQuestions.length-1?'สรุปรางวัล':'ไปด่านต่อไป'} <ArrowRight size={17}/></button>}</div>
+}
+
 function MiniGame({ close, addPoints }) {
   const [selected, setSelected] = useState(null)
   const [complete, setComplete] = useState(false)
@@ -662,6 +714,7 @@ function DemoModal({ modal, close, notify, points, addPoints, spendPoints, openM
     : modal.type === 'createAssignment' ? <CreateAssignment close={close} onCreate={onCreateAssignment}/>
     : modal.type === 'audioSettings' ? <AudioSettings {...audioSettings} close={close}/>
     : modal.type === 'wardrobe' ? <WardrobeRoom current={demo.avatar} currentPreset={demo.avatarPreset} onSave={onSaveAvatar} close={close}/>
+    : modal.type === 'knowledgeQuiz' ? <KnowledgeQuiz close={close} onSubmit={onCompleteMission} demo={demo}/>
     : modal.type === 'minigame' ? <MiniGame close={close} addPoints={addPoints}/>
     : modal.type === 'rewards' ? <RewardsDemo close={close} points={points} spendPoints={spendPoints}/>
     : modal.type === 'student' ? <StudentDetail name={modal.data?.name || 'นักเรียน'} close={close} notify={notify} demo={demo}/>
