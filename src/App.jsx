@@ -286,35 +286,35 @@ function WellbeingScreen({ goHome, demo, onSave, openArticle }) {
 }
 
 const rewardItems = [
-  {name:'ชุดนักสำรวจ',cost:300,category:'ชุดแต่งตัว',preset:'a-0'},
-  {name:'ชุดนักวิทย์',cost:360,category:'ชุดแต่งตัว',preset:'a-2'},
-  {name:'ชุดนักบินอวกาศ',cost:450,category:'ชุดแต่งตัว',preset:'a-7'},
-  {name:'ชุดนักประดิษฐ์',cost:420,category:'ชุดแต่งตัว',preset:'a-10'},
-  {name:'ชุดชมรมหุ่นยนต์',cost:520,category:'ชุดแต่งตัว',preset:'b-9'},
-  {name:'ชุดจอมเวทกาแล็กซี',cost:650,category:'ชุดแต่งตัว',preset:'e-11'},
-  {name:'ธีมสวนดอกไม้',cost:250,category:'ธีมโปรไฟล์',icon:'heart'},
-  {name:'ธีมห้องสมุด',cost:260,category:'ธีมโปรไฟล์',icon:'book'},
-  {name:'ธีมแสงอาทิตย์',cost:280,category:'ธีมโปรไฟล์',icon:'star'},
-  {name:'ธีมโลกวิทยาศาสตร์',cost:320,category:'ธีมโปรไฟล์',icon:'brain'},
-  {name:'ตรานักอ่าน',cost:180,category:'ตราความสำเร็จ',icon:'book'},
-  {name:'ตรานักคิด',cost:220,category:'ตราความสำเร็จ',icon:'brain'},
-  {name:'ตราทำครบ 7 วัน',cost:240,category:'ตราความสำเร็จ',icon:'trophy'},
-  {name:'ตราเพื่อนใจดี',cost:200,category:'ตราความสำเร็จ',icon:'heart'},
-  {name:'คูปองขนม',cost:180,category:'คูปอง',icon:'star',repeatable:true},
-  {name:'คูปองเครื่องดื่ม',cost:240,category:'คูปอง',icon:'trophy',repeatable:true},
-  {name:'สิทธิ์เลือกกิจกรรม',cost:350,category:'คูปอง',icon:'palette',repeatable:true},
-  {name:'บัตรส่งงานช้า 1 วัน',cost:500,category:'คูปอง',icon:'clock',repeatable:true},
+  {name:'ป๊อปคอร์น',cost:120,category:'ขนม',icon:'star',stock:18},
+  {name:'คุกกี้ช็อกโกแลต',cost:140,category:'ขนม',icon:'heart',stock:15},
+  {name:'ไอศกรีม',cost:180,category:'ขนม',icon:'trophy',stock:10},
+  {name:'แซนด์วิช',cost:220,category:'ขนม',icon:'book',stock:8},
+  {name:'ชานมไข่มุก',cost:300,category:'เครื่องดื่ม',icon:'trophy',stock:12},
+  {name:'นมสด',cost:150,category:'เครื่องดื่ม',icon:'heart',stock:20},
+  {name:'น้ำผลไม้',cost:180,category:'เครื่องดื่ม',icon:'star',stock:16},
+  {name:'ปากกาเจล',cost:150,category:'เครื่องเขียน',icon:'palette',stock:24},
+  {name:'ดินสอกด',cost:180,category:'เครื่องเขียน',icon:'clipboard',stock:20},
+  {name:'สมุดโน้ต',cost:200,category:'เครื่องเขียน',icon:'book',stock:14},
+  {name:'ชุดไฮไลต์',cost:260,category:'เครื่องเขียน',icon:'palette',stock:9},
+  {name:'กล่องดินสอ',cost:320,category:'เครื่องเขียน',icon:'clipboard',stock:7},
+  {name:'ชุดเรขาคณิต',cost:350,category:'เครื่องเขียน',icon:'brain',stock:8},
+  {name:'หนังสือนิทาน',cost:380,category:'หนังสือ',icon:'book',stock:8},
+  {name:'หนังสือการ์ตูนความรู้',cost:450,category:'หนังสือ',icon:'brain',stock:6},
+  {name:'หนังสือทดลองวิทย์',cost:520,category:'หนังสือ',icon:'brain',stock:5},
+  {name:'คูปองโรงอาหาร 20 บาท',cost:250,category:'คูปอง',icon:'star',stock:20},
+  {name:'คูปองร้านสหกรณ์ 30 บาท',cost:360,category:'คูปอง',icon:'trophy',stock:15},
 ]
 
 function RewardsScreen({ goHome, points, spendPoints, demo }) {
   const [category,setCategory] = useState('ทั้งหมด')
-  const owned = new Set((demo.history||[]).filter(item=>item.type==='reward').map(item=>item.title.replace(/^แลก /,'')))
   const visible = rewardItems.filter(item=>category==='ทั้งหมด'||item.category===category)
   return <motion.div className="screen rewards-screen" key="rewards" {...enter}>
     <div className="simple-top rewards-top"><button className="icon-button" aria-label="กลับหน้าหลัก" onClick={goHome}><ArrowRight className="back" size={20}/></button><h2>ร้านแลกแต้ม</h2><PointsPill points={points}/></div>
-    <section className="reward-featured glass"><MascotPose pose="reward" label="Bloom แนะนำรางวัล"/><div><small>รางวัลประจำสัปดาห์</small><b>สะสมอีก {Math.max(0,450-points).toLocaleString()} แต้ม ปลดล็อกชุดนักบินอวกาศ</b><span><i style={{width:`${Math.min(100,points/4.5)}%`}}/></span></div></section>
-    <div className="reward-tabs" role="tablist" aria-label="หมวดของรางวัล">{['ทั้งหมด','ชุดแต่งตัว','ธีมโปรไฟล์','ตราความสำเร็จ','คูปอง'].map(label=><button role="tab" aria-selected={category===label} className={category===label?'active':''} key={label} onClick={()=>setCategory(label)}>{label}</button>)}</div>
-    <div className="reward-shop-grid">{visible.map(item=>{const hasItem=!item.repeatable&&owned.has(item.name);return <article key={item.name} className={hasItem?'owned':''}><div className="reward-product">{item.preset?<PresetAvatar preset={item.preset} size="reward" label={item.name}/>:<BloomIcon name={item.icon} size="lg" label={item.name}/>}</div><small>{item.category}</small><h3>{item.name}</h3><button disabled={hasItem||points<item.cost} onClick={()=>spendPoints(item.cost,item.name)}>{hasItem?<><CheckCircle2 size={13}/> มีแล้ว</>:<><Star size={12} fill="currentColor"/> {item.cost} แต้ม</>}</button></article>})}</div>
+    <section className="reward-featured glass"><MascotPose pose="reward" label="Bloom แนะนำรางวัล"/><div><small>ของจริงประจำสัปดาห์</small><b>{points>=300?'แลกชานมไข่มุกได้แล้ว':'สะสมอีก '+Math.max(0,300-points).toLocaleString()+' แต้ม แลกชานมไข่มุก'}</b><span><i style={{width:`${Math.min(100,points/3)}%`}}/></span></div></section>
+    <div className="reward-pickup-note"><Gift size={16}/><span><b>แลกแล้วรับของจริง</b><small>แสดงรหัสให้ครูหรือร้านสหกรณ์โรงเรียน</small></span></div>
+    <div className="reward-tabs" role="tablist" aria-label="หมวดของรางวัล">{['ทั้งหมด','ขนม','เครื่องดื่ม','เครื่องเขียน','หนังสือ','คูปอง'].map(label=><button role="tab" aria-selected={category===label} className={category===label?'active':''} key={label} onClick={()=>setCategory(label)}>{label}</button>)}</div>
+    <div className="reward-shop-grid">{visible.map(item=><article key={item.name}><div className="reward-product"><BloomIcon name={item.icon} size="lg" label={item.name}/><span className="physical-tag">รับของจริง</span></div><small>{item.category} · เหลือ {item.stock} ชิ้น</small><h3>{item.name}</h3><button disabled={points<item.cost} onClick={()=>spendPoints(item.cost,item.name)}><Star size={12} fill="currentColor"/> {item.cost} แต้ม</button></article>)}</div>
   </motion.div>
 }
 
@@ -673,8 +673,8 @@ function MiniGame({ close, addPoints }) {
 }
 
 function RewardsDemo({ close, points, spendPoints }) {
-  const rewards = [['trophy','ชานมไข่มุก',300],['book','สมุดโน้ตน่ารัก',200],['palette','ปากกาเจล',150]]
-  return <div><MascotPose pose="celebrate" className="reward-mascot" label="Bloom ฉลองของรางวัล"/><span className="modal-kicker">ร้านแลกแต้ม</span><h2>เลือกของรางวัลที่ชอบ</h2><p className="modal-lead wallet-balance"><BloomIcon name="star" size="xs"/> คุณมี <b>{points.toLocaleString()}</b> คะแนน</p><div className="reward-grid">{rewards.map(([icon,name,cost])=><button key={name} disabled={points < cost} onClick={() => {if(spendPoints(cost, name)) close()}}><BloomIcon name={icon} size="md"/><b>{name}</b><small><Star size={12} fill="currentColor"/> {cost} คะแนน</small></button>)}</div></div>
+  const rewards = rewardItems.slice(0,3)
+  return <div><MascotPose pose="celebrate" className="reward-mascot" label="Bloom ฉลองของรางวัล"/><span className="modal-kicker">ร้านแลกแต้ม · ของจริง</span><h2>ของแนะนำจากร้านเดียวกัน</h2><p className="modal-lead wallet-balance"><BloomIcon name="star" size="xs"/> คุณมี <b>{points.toLocaleString()}</b> คะแนน</p><div className="reward-grid">{rewards.map(item=><button key={item.name} disabled={points < item.cost} onClick={() => {if(spendPoints(item.cost, item.name)) close()}}><BloomIcon name={item.icon} size="md"/><b>{item.name}</b><small><Star size={12} fill="currentColor"/> {item.cost} คะแนน</small><em>รับที่โรงเรียน · เหลือ {item.stock}</em></button>)}</div></div>
 }
 
 function StudentDetail({ name, close, notify, demo }) {
