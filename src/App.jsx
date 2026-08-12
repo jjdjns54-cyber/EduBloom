@@ -637,39 +637,61 @@ function KnowledgeQuiz({ close, onSubmit, demo }) {
   const [score,setScore]=useState(0)
   const [combo,setCombo]=useState(0)
   const [bestCombo,setBestCombo]=useState(0)
+  const [lives,setLives]=useState(3)
+  const [fiftyUsed,setFiftyUsed]=useState(false)
+  const [hiddenOptions,setHiddenOptions]=useState([])
   const [feedback,setFeedback]=useState(null)
   const [complete,setComplete]=useState(null)
+  const [chestOpen,setChestOpen]=useState(false)
   const item=knowledgeQuestions[step]
+  const stages=['ป่าตัวเลข','เรือนกระจก','หอคำศัพท์','ปราสาทภาษา','บอสพิทักษ์โลก']
+  const xp=score*20+bestCombo*5
   const choose=index=>{
     if(feedback)return
     const correct=index===item.answer
     const nextCombo=correct?combo+1:0
     if(correct)setScore(value=>value+1)
+    else setLives(value=>Math.max(0,value-1))
     setCombo(nextCombo)
     setBestCombo(value=>Math.max(value,nextCombo))
     setFeedback({index,correct})
   }
+  const useFifty=()=>{
+    if(fiftyUsed||feedback)return
+    setFiftyUsed(true)
+    setHiddenOptions(item.options.map((_,index)=>index).filter(index=>index!==item.answer).slice(0,2))
+  }
   const next=()=>{
-    if(step<knowledgeQuestions.length-1){setStep(value=>value+1);setFeedback(null);return}
+    if(step<knowledgeQuestions.length-1){setStep(value=>value+1);setFeedback(null);setHiddenOptions([]);return}
     const reward=alreadyDone?0:30+(score*10)+(bestCombo>=3?20:0)
     if(!alreadyDone)onSubmit('แบบทดสอบท้าทายสมอง',reward,{method:'quiz',methodLabel:'ทำแบบทดสอบ',fileName:`${score}/5 คะแนน`})
     setComplete({reward})
   }
-  if(complete)return <div className="quiz-complete"><motion.div initial={{scale:.72,rotate:-8}} animate={{scale:1,rotate:0}} transition={{type:'spring',stiffness:260,damping:18}}><MascotPose pose="celebrate" label="Bloom ฉลองผลแบบทดสอบ"/></motion.div><span>ผ่านครบ 5 ด่าน</span><h2>{score}/5 คะแนน</h2><p>{score===5?'เพอร์เฟกต์! ตอบถูกทุกข้อ':score>=3?'เยี่ยมมาก พร้อมไปด่านถัดไปแล้ว':'เก็บดาวไว้ แล้วกลับมาลองใหม่ได้'}</p><div className="quiz-result-stats"><div><small>คอมโบสูงสุด</small><b>×{bestCombo}</b></div><div><small>ดาวที่ได้</small><b>{score}</b></div><div><small>รางวัล</small><b>+{complete.reward}</b></div></div>{alreadyDone&&<small className="quiz-replay-note">รอบฝึกซ้ำไม่รับแต้มเพิ่ม</small>}<button className="modal-primary" onClick={close}>เก็บผลและกลับภารกิจ</button></div>
-  return <div className="knowledge-quiz"><div className="quiz-hud"><span>ด่าน {step+1}/{knowledgeQuestions.length}</span><b className={combo>=2?'hot':''}><Target size={14}/> คอมโบ ×{combo}</b><strong><Star size={13} fill="currentColor"/> {score}</strong></div><div className="quiz-progress"><motion.i style={{transformOrigin:'left'}} animate={{scaleX:(step+(feedback?1:0))/knowledgeQuestions.length}} transition={{duration:.28,ease}}/></div><AnimatePresence mode="wait"><motion.section key={step} className="quiz-card" initial={{opacity:0,x:20}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-20}} transition={{duration:.22}}><small>{item.subject}</small><h2>{item.question}</h2><div className="quiz-options">{item.options.map((option,index)=>{const state=feedback?(index===item.answer?'correct':index===feedback.index?'wrong':'muted'):'';return <button key={option} disabled={Boolean(feedback)} className={state} onClick={()=>choose(index)}><span>{String.fromCharCode(65+index)}</span><b>{option}</b>{state==='correct'&&<CheckCircle2 size={18}/>} {state==='wrong'&&<XCircle size={18}/>}</button>})}</div>{feedback&&<motion.div className={`quiz-feedback ${feedback.correct?'correct':'wrong'}`} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}><b>{feedback.correct?combo>=2?`คอมโบ ×${combo}!`:'ถูกต้อง!':'ยังไม่ใช่ ลองจำวิธีนี้ไว้'}</b><p>{item.hint}</p></motion.div>}</motion.section></AnimatePresence>{feedback&&<button className="modal-primary quiz-next" onClick={next}>{step===knowledgeQuestions.length-1?'สรุปรางวัล':'ไปด่านต่อไป'} <ArrowRight size={17}/></button>}</div>
+  if(complete)return <div className={`quiz-complete ${chestOpen?'opened':''}`}><motion.div initial={{scale:.72,rotate:-8}} animate={{scale:1,rotate:0}} transition={{type:'spring',stiffness:260,damping:18}}><MascotPose pose="celebrate" label="Bloom ฉลองผลแบบทดสอบ"/></motion.div><span>เคลียร์แผนที่ครบ 5 ด่าน</span><h2>{score}/5 ดาว</h2><p>{score===5?'เพอร์เฟกต์! ปราบบอสแบบไร้รอยขีดข่วน':score>=3?'ภารกิจสำเร็จ กล่องรางวัลรออยู่':'ผ่านด่านแล้ว กลับมาเก็บดาวเพิ่มได้'}</p>{!chestOpen?<motion.button className="reward-chest" onClick={()=>setChestOpen(true)} whileTap={{scale:.94}} animate={{y:[0,-5,0]}} transition={{repeat:Infinity,duration:1.4}}><Gift size={34}/><b>เปิดกล่องรางวัล</b><small>แตะเพื่อรับ XP และแต้ม</small></motion.button>:<motion.div initial={{opacity:0,scale:.9}} animate={{opacity:1,scale:1}}><div className="chest-burst"><Star size={22} fill="currentColor"/><b>+{xp} XP</b></div><div className="quiz-result-stats"><div><small>คอมโบสูงสุด</small><b>×{bestCombo}</b></div><div><small>หัวใจเหลือ</small><b>{lives}/3</b></div><div><small>แต้มรางวัล</small><b>+{complete.reward}</b></div></div>{alreadyDone&&<small className="quiz-replay-note">รอบฝึกซ้ำไม่รับแต้มเพิ่ม</small>}<button className="modal-primary" onClick={close}>รับรางวัลและกลับภารกิจ</button></motion.div>}</div>
+  return <div className="knowledge-quiz"><div className="quest-title"><span>{step===4?'ด่านบอส':'ด่าน '+(step+1)}</span><b>{stages[step]}</b></div><div className="quest-map" aria-label={`ความคืบหน้าด่าน ${step+1} จาก 5`}>{stages.map((stage,index)=><span key={stage} className={index<step?'cleared':index===step?'active':''}>{index<step?<Check size={12}/>:index===4?<Trophy size={13}/>:index+1}</span>)}</div><div className="quiz-hud"><span className="life-meter" aria-label={`หัวใจเหลือ ${lives}`}>{[0,1,2].map(value=><Heart key={value} size={14} fill={value<lives?'currentColor':'none'} className={value<lives?'alive':'lost'}/>)}</span><b className={combo>=2?'hot':''}><Target size={14}/> ×{combo}</b><strong><Star size={13} fill="currentColor"/> {xp} XP</strong></div><div className="quiz-progress"><motion.i style={{transformOrigin:'left'}} animate={{scaleX:(step+(feedback?1:0))/knowledgeQuestions.length}} transition={{duration:.28,ease}}/></div><div className="quiz-powerbar"><span>พลัง Bloom</span><button disabled={fiftyUsed||Boolean(feedback)} onClick={useFifty}><BrainCircuit size={14}/>{fiftyUsed?'ใช้แล้ว':'ตัด 2 ตัวเลือก'}</button></div><AnimatePresence mode="wait"><motion.section key={step} className={`quiz-card ${step===4?'boss':''}`} initial={{opacity:0,x:20}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-20}} transition={{duration:.22}}><small>{step===4?'ภารกิจบอส · '+item.subject:item.subject}</small><h2>{item.question}</h2><div className="quiz-options">{item.options.map((option,index)=>{const state=feedback?(index===item.answer?'correct':index===feedback.index?'wrong':'muted'):hiddenOptions.includes(index)?'eliminated':'';return <button key={option} disabled={Boolean(feedback)||hiddenOptions.includes(index)} className={state} onClick={()=>choose(index)}><span>{String.fromCharCode(65+index)}</span><b>{hiddenOptions.includes(index)?'ถูกพลัง Bloom ตัดออก':option}</b>{state==='correct'&&<CheckCircle2 size={18}/>} {state==='wrong'&&<XCircle size={18}/>}</button>})}</div>{feedback&&<motion.div className={`quiz-feedback ${feedback.correct?'correct':'wrong'}`} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}><b>{feedback.correct?combo>=2?`คอมโบ ×${combo}! รับโบนัส XP`:'โจมตีสำเร็จ! +20 XP':'เสีย 1 หัวใจ แต่ยังไปต่อได้'}</b><p>{item.hint}</p></motion.div>}</motion.section></AnimatePresence>{feedback&&<button className="modal-primary quiz-next" onClick={next}>{step===knowledgeQuestions.length-1?'เปิดกล่องรางวัล':'เข้าสู่ด่าน '+(step+2)} <ArrowRight size={17}/></button>}</div>
 }
 
-function MiniGame({ close, addPoints }) {
-  const [selected, setSelected] = useState(null)
-  const [complete, setComplete] = useState(false)
-  const options = [
-    ['palette', 'ออกแบบโปสเตอร์', 'ความคิดสร้างสรรค์'],
-    ['brain', 'ทดลองวิทยาศาสตร์', 'การคิดวิเคราะห์'],
-    ['heart', 'จัดกิจกรรมกับเพื่อน', 'การสื่อสาร'],
+function MiniGame({ close, onSubmit }) {
+  const rounds=[
+    {world:'เกาะไอเดีย',question:'เลือกพลังพิเศษที่อยากใช้ทำภารกิจ',options:[['palette','สร้างภาพให้ทุกคนตื่นเต้น','ความคิดสร้างสรรค์'],['brain','แก้ปริศนาที่ยากที่สุด','การคิดวิเคราะห์'],['heart','รวมทีมให้ผ่านไปด้วยกัน','การสื่อสาร']]},
+    {world:'ห้องทดลองลับ',question:'เจอกล่องปริศนา คุณจะทำอย่างไร?',options:[['brain','สังเกตและทดลองทีละวิธี','การคิดวิเคราะห์'],['palette','ออกแบบวิธีเปิดแบบใหม่','ความคิดสร้างสรรค์'],['heart','ชวนเพื่อนช่วยกันคิด','การสื่อสาร']]},
+    {world:'เมืองอนาคต',question:'อยากรับบทไหนในทีมสร้างเมือง?',options:[['heart','ผู้นำที่ฟังทุกคน','การสื่อสาร'],['palette','นักออกแบบเมือง','ความคิดสร้างสรรค์'],['brain','วิศวกรแก้ปัญหา','การคิดวิเคราะห์']]},
   ]
-  const finish = () => { setComplete(true); addPoints(80, 'กิจกรรมค้นหาตัวตน') }
-  return complete ? <div className="game-result"><motion.div initial={{scale:.8,opacity:0}} animate={{scale:1,opacity:1}} className="game-result-mascot"><MascotPose pose="celebrate" label="Bloom แสดงความยินดี"/></motion.div><small>ค้นพบความสนใจใหม่</small><h2>{options[selected][2]}</h2><p>คุณสนุกกับกิจกรรมที่ได้คิด ทดลอง และสร้างสิ่งใหม่ ๆ ลองสำรวจอาชีพสายออกแบบและนวัตกรรมต่อได้เลย</p><div className="result-points"><Star size={16} fill="currentColor"/> +80 คะแนน</div><button className="modal-primary" onClick={close}>กลับไปทำภารกิจ</button></div>
-  : <div><span className="modal-kicker">มินิเกมค้นหาตัวตน · 1/1</span><h2>วันหยุดนี้อยากลองทำอะไรที่สุด?</h2><p className="modal-lead">ไม่มีคำตอบถูกหรือผิด เลือกสิ่งที่รู้สึกสนุกที่สุด</p><div className="game-options">{options.map(([icon,title,trait], i) => <button key={title} className={selected === i ? 'selected' : ''} onClick={() => setSelected(i)}><BloomIcon name={icon} size="sm"/><div><b>{title}</b><small>{trait}</small></div>{selected === i && <CheckCircle2 size={19}/>}</button>)}</div><button className="modal-primary" disabled={selected === null} onClick={finish}>ดูผลลัพธ์ <ArrowRight size={17}/></button></div>
+  const [round,setRound]=useState(0)
+  const [selected,setSelected]=useState(null)
+  const [traits,setTraits]=useState([])
+  const [complete,setComplete]=useState(null)
+  const item=rounds[round]
+  const advance=()=>{
+    if(selected===null)return
+    const nextTraits=[...traits,item.options[selected][2]]
+    if(round<rounds.length-1){setTraits(nextTraits);setRound(value=>value+1);setSelected(null);return}
+    const result=nextTraits.reduce((best,trait)=>nextTraits.filter(value=>value===trait).length>nextTraits.filter(value=>value===best).length?trait:best,nextTraits[0])
+    const profileKey={ความคิดสร้างสรรค์:'creative',การคิดวิเคราะห์:'analytical',การสื่อสาร:'social'}[result]
+    setComplete({trait:result,profile:onSubmit(profileKey)})
+  }
+  return complete ? <div className="game-result discovery-result"><motion.div initial={{scale:.8,opacity:0}} animate={{scale:1,opacity:1}} className="game-result-mascot"><MascotPose pose="celebrate" label="Bloom แสดงความยินดี"/></motion.div><small>เคลียร์ครบ 3 โลก</small><h2>พลังเด่น: {complete.trait}</h2><p>{complete.profile.description}</p><div className="career-result"><b>สายการเรียนที่น่าลอง</b><span>{complete.profile.tracks.join(' · ')}</span><b>ตัวอย่างอาชีพ</b><span>{complete.profile.careers.join(' · ')}</span></div><div className="talent-badges"><span><Trophy size={15}/> นักสำรวจ Lv.2</span><span><Star size={15}/> 3/3 ฉาก</span></div><div className="result-points"><Star size={16} fill="currentColor"/> +80 คะแนน</div><button className="modal-primary" onClick={close}>รับเหรียญและกลับภารกิจ</button></div>
+  : <div className="discovery-game"><div className="game-hud"><span>โลก {round+1}/3</span><b><Star size={13} fill="currentColor"/> {round*25} XP</b></div><div className="game-map">{rounds.map((value,index)=><span key={value.world} className={index<round?'cleared':index===round?'active':''}>{index<round?<Check size={13}/>:index+1}<small>{value.world}</small></span>)}</div><motion.div key={round} initial={{opacity:0,x:18}} animate={{opacity:1,x:0}}><h2>{item.question}</h2><p className="modal-lead">เลือกการ์ดที่เป็นตัวคุณมากที่สุด ไม่มีคำตอบผิด</p><div className="game-options game-cards">{item.options.map(([icon,title,trait],index)=><button key={title} className={selected===index?'selected':''} onClick={()=>setSelected(index)}><BloomIcon name={icon} size="sm"/><div><b>{title}</b><small>{trait}</small></div>{selected===index&&<CheckCircle2 size={19}/>}</button>)}</div></motion.div><button className="modal-primary" disabled={selected===null} onClick={advance}>{round===rounds.length-1?'ปลดล็อกพลังประจำตัว':'วาร์ปไปโลกถัดไป'} <ArrowRight size={17}/></button></div>
 }
 
 function RewardsDemo({ close, points, spendPoints }) {
@@ -709,13 +731,13 @@ function SearchDemo({ close, notify }) {
 function DemoModal({ modal, close, notify, points, addPoints, spendPoints, openModal, onWellbeing, onAptitude, onCompleteMission, onCreateAssignment, onSaveAvatar, demo, audioSettings }) {
   if (!modal) return null
   const content = modal.type === 'wellbeing' ? <WellbeingQuiz close={close} onSubmit={onWellbeing}/>
-    : modal.type === 'aptitude' ? <AptitudeQuiz close={close} onSubmit={onAptitude}/>
+    : modal.type === 'aptitude' ? <MiniGame close={close} onSubmit={onAptitude}/>
     : modal.type === 'submit' ? <MissionSubmit close={close} onSubmit={onCompleteMission} demo={demo} initialAssignment={modal.data?.assignment}/>
     : modal.type === 'createAssignment' ? <CreateAssignment close={close} onCreate={onCreateAssignment}/>
     : modal.type === 'audioSettings' ? <AudioSettings {...audioSettings} close={close}/>
     : modal.type === 'wardrobe' ? <WardrobeRoom current={demo.avatar} currentPreset={demo.avatarPreset} onSave={onSaveAvatar} close={close}/>
     : modal.type === 'knowledgeQuiz' ? <KnowledgeQuiz close={close} onSubmit={onCompleteMission} demo={demo}/>
-    : modal.type === 'minigame' ? <MiniGame close={close} addPoints={addPoints}/>
+    : modal.type === 'minigame' ? <MiniGame close={close} onSubmit={onAptitude}/>
     : modal.type === 'rewards' ? <RewardsDemo close={close} points={points} spendPoints={spendPoints}/>
     : modal.type === 'student' ? <StudentDetail name={modal.data?.name || 'นักเรียน'} close={close} notify={notify} demo={demo}/>
     : modal.type === 'notifications' ? <NotificationsDemo close={close} notify={notify}/>
