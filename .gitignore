@@ -1,3 +1,4 @@
 .vercel
 dist
+.codex-qa/
 node_modules

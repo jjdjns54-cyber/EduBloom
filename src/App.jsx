@@ -3,7 +3,7 @@ import {
   AlertCircle, ArrowRight, Bell, BookOpen, Bot, BrainCircuit, CalendarDays,
   Check, CheckCircle2, ChevronDown, ClipboardCheck, Clock3, Download, FileText, Gift,
   GraduationCap, Heart, Home, LayoutDashboard, Leaf, Menu, MessageCircle,
-  Camera, Hand, ImagePlus, Laptop, Mic, MoreHorizontal, Music2, Palette, Paperclip, Search, Send, Settings, Sprout, Star,
+  Camera, Hand, ImagePlus, Laptop, Mic, MoreHorizontal, Music2, Palette, Paperclip, Search, Send, Settings, Smile, Meh, Frown, Sprout, Star,
   Target, Trophy, Upload, UserRound, UsersRound, XCircle, RotateCcw, History, Volume2, VolumeX, Shuffle,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -111,8 +111,8 @@ function BackgroundMusicPlayer({ enabled, volume, onPlayingChange }) {
   return <audio ref={audio} src={BACKGROUND_MUSIC} loop preload="metadata" aria-hidden="true" onPlay={()=>onPlayingChange(true)} onPause={()=>onPlayingChange(false)}/>
 }
 
-function PointsPill({ points = 0 }) {
-  return <motion.div className="points-pill" key={points} initial={{scale:.9}} animate={{scale:1}}><span><Star size={13} fill="currentColor" /></span><b>{points.toLocaleString()}</b></motion.div>
+function PointsPill({ points = 0, onClick }) {
+  return <motion.button className="points-pill" aria-label="เปิดร้านแลกแต้ม" onClick={onClick} key={points} initial={{scale:.9}} animate={{scale:1}}><span><Star size={13} fill="currentColor" /></span><b>{points.toLocaleString()}</b></motion.button>
 }
 
 const studentNav = [
@@ -134,10 +134,10 @@ function StudentShell({ active, setActive, openModal, children }) {
   </motion.div>
 }
 
-function StudentHeader({ points = 0, openModal, demo }) {
+function StudentHeader({ points = 0, openModal, openRewards, demo }) {
   return <header className="student-header">
     <div className="hello"><Avatar config={demo.avatar} preset={demo.avatarPreset}/><div><small>สวัสดีครับ</small><strong>น้องพิมพ์</strong><p>ม.2/3 · โรงเรียนศรีวิทยา</p></div></div>
-    <div className="student-header-actions"><PointsPill points={points}/><button className="icon-button has-dot" aria-label="การแจ้งเตือนนักเรียน" onClick={() => openModal('notifications')}><Bell size={20} /><i /></button></div>
+    <div className="student-header-actions"><PointsPill points={points} onClick={openRewards}/><button className="icon-button has-dot" aria-label="การแจ้งเตือนนักเรียน" onClick={() => openModal('notifications')}><Bell size={20} /><i /></button></div>
   </header>
 }
 
@@ -145,15 +145,18 @@ function ProgressRing({ value = 75 }) {
   return <div className="progress-ring" style={{ '--value': `${value * 3.6}deg` }}><div><b>{value}%</b><small>สัปดาห์นี้</small></div></div>
 }
 
-function HomeScreen({ openMiniGame, openModal, showMissions, points = 0, demo }) {
+function HomeScreen({ openMiniGame, openModal, showMissions, openWellbeing, openRewards, points = 0, demo }) {
   const missionCount = Math.min(3, demo.completedMissions.length + (demo.wellbeing.updatedAt ? 1 : 0) + (demo.aptitude.result ? 1 : 0))
   return <motion.div className="screen" key="home" {...enter}>
-    <StudentHeader points={points} openModal={openModal} demo={demo} />
+    <StudentHeader points={points} openModal={openModal} openRewards={openRewards} demo={demo} />
+    <section className="today-overview glass"><div className="section-title"><h3>ภาพรวมวันนี้</h3><button onClick={showMissions}>ดูทั้งหมด</button></div><div className="today-stat-grid">{[
+      ['book','เรียน',3,'คาบ'],['clipboard','การบ้าน',2,'ชิ้น'],['heart','ส่งแล้ว',demo.submissions.length,'ชิ้น'],['star','คะแนนวันนี้',demo.history.filter(item=>item.at?.includes('วันนี้')).length*20,'แต้ม']
+    ].map(([icon,label,value,unit])=><button key={label} onClick={label==='คะแนนวันนี้'?openRewards:showMissions}><BloomIcon name={icon} size="sm"/><span>{label}</span><b>{value}<small>{unit}</small></b></button>)}</div></section>
     <section className="daily-card glass">
       <div className="section-heading"><div><small>เป้าหมายวันนี้</small><h2>ไปให้ครบ 3 ภารกิจนะ!</h2></div><span className="fraction">{missionCount}/3</span></div>
       <div className="mission-mini-list">
         <button className="mission-mini-action" onClick={() => openModal('submit')}><BloomIcon name="clipboard" size="sm" label="ส่งภารกิจ"/><span><b>ส่งภารกิจ</b><small>{demo.completedMissions.at(-1) || 'โจทย์สมการเชิงเส้น'}</small></span>{demo.completedMissions.length ? <CheckCircle2 size={19} /> : <ArrowRight size={18} />}</button>
-        <button className="mission-mini-action" onClick={() => openModal('wellbeing')}><BloomIcon name="heart" size="sm" label="เช็กความพร้อม"/><span><b>เช็กความพร้อมการเรียน</b><small>{demo.wellbeing.updatedAt ? `${demo.wellbeing.level} · ตอบแล้ว` : 'สั้น ๆ ทุก 3–4 วัน'}</small></span>{demo.wellbeing.updatedAt ? <CheckCircle2 size={19} /> : <ArrowRight size={18} />}</button>
+        <button className="mission-mini-action" onClick={openWellbeing}><BloomIcon name="heart" size="sm" label="เช็กความพร้อม"/><span><b>เช็กความพร้อมการเรียน</b><small>{demo.wellbeing.updatedAt ? `${demo.wellbeing.level} · ตอบแล้ว` : 'สั้น ๆ ทุก 3–4 วัน'}</small></span>{demo.wellbeing.updatedAt ? <CheckCircle2 size={19} /> : <ArrowRight size={18} />}</button>
         <button className="mission-mini-action" onClick={openMiniGame}><BloomIcon name="palette" size="sm" label="สำรวจตัวตน"/><span><b>ความถนัดและอาชีพ</b><small>{demo.aptitude.result || 'ค้นหาสิ่งที่ชอบผ่านมินิเกม'}</small></span>{demo.aptitude.result ? <CheckCircle2 size={19} /> : <ArrowRight size={18} />}</button>
       </div>
     </section>
@@ -187,11 +190,14 @@ const missionGroups = [
 function MissionsScreen({ notify, openRewards, goHome, demo, onComplete }) {
   const months = ['พฤษภาคม 2569', 'มิถุนายน 2569', 'กรกฎาคม 2569']
   const [monthIndex, setMonthIndex] = useState(0)
+  const [tab, setTab] = useState('ทั้งหมด')
   const completed = [...demo.completedMissions, ...(demo.wellbeing.updatedAt?['เช็กความพร้อมการเรียน']:[]), ...(demo.aptitude.result?['กิจกรรมความสนใจ']:[])]
-  const groups = missionGroups.map((group,index)=>index===0?{...group,items:[...(demo.customAssignments||[]).map(item=>[item.title,`${item.subject} · กำหนด ${item.due}`,'ใหม่','cyan','clipboard']),...group.items]}:group)
+  const allGroups = missionGroups.map((group,index)=>index===0?{...group,items:[...(demo.customAssignments||[]).map(item=>[item.title,`${item.subject} · กำหนด ${item.due}`,'ใหม่','cyan','clipboard']),...group.items]}:group)
+  const groups = allGroups.map(group=>({...group,items:group.items.filter(([name])=>tab==='ทั้งหมด'||(tab==='การบ้าน'&&!['เช็กความพร้อมการเรียน','กิจกรรมความสนใจ','อ่าน 20 นาที/วัน','ทดลองวิทย์แสนสนุก'].includes(name))||(tab==='แบบทดสอบ'&&['เช็กความพร้อมการเรียน','กิจกรรมความสนใจ'].includes(name))||(tab==='กิจกรรม'&&['อ่าน 20 นาที/วัน','ทดลองวิทย์แสนสนุก'].includes(name)))})).filter(group=>group.items.length)
   return <motion.div className="screen" key="missions" {...enter}>
     <div className="simple-top"><button className="icon-button" aria-label="กลับหน้าหลัก" onClick={goHome}><ArrowRight className="back" size={20} /></button><h2>ภารกิจประจำเดือน</h2><button className="icon-button" aria-label="เลือกเดือนภารกิจ" onClick={() => setMonthIndex(value => (value + 1) % months.length)}><CalendarDays size={19} /></button></div>
     <p className="month-label">{months[monthIndex]}</p>
+    <div className="mission-filter-tabs" role="tablist" aria-label="ประเภทภารกิจ">{['ทั้งหมด','การบ้าน','แบบทดสอบ','กิจกรรม'].map(label=><button role="tab" aria-selected={tab===label} className={tab===label?'active':''} key={label} onClick={()=>setTab(label)}>{label}</button>)}</div>
     <section className="monthly-progress glass">
       <div><small>ความคืบหน้า</small><b>7/9 <span>เสร็จสิ้น</span></b></div><BloomIcon name="trophy" size="sm" label="รางวัลประจำเดือน"/>
       <div className="bar"><motion.i style={{width:'78%',transformOrigin:'left'}} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: .45, ease }} /></div>
@@ -262,6 +268,41 @@ function AIScreen({ notify, goHome, demo, onAIUsage }) {
 
 function ShieldIcon() { return <span className="shield"><Check size={9} /></span> }
 
+function WellbeingScreen({ goHome, demo, onSave, openArticle }) {
+  const moods = [[Smile,'ดีมาก',0,'great'],[Smile,'ดี',2,'good'],[Meh,'เฉย ๆ',4,'okay'],[Frown,'เหนื่อย',6,'tired'],[Frown,'ไม่ไหว',8,'hard']]
+  const [selected,setSelected] = useState(null)
+  const [result,setResult] = useState(null)
+  const history = [...(demo.readinessHistory||[])].slice(0,5).reverse()
+  const seedTrend = [{color:'green',label:'จ.'},{color:'green',label:'อ.'},{color:'yellow',label:'พ.'},{color:'green',label:'พฤ.'},{color:'yellow',label:'ศ.'}]
+  const trend = history.length ? [...seedTrend.slice(0,Math.max(0,5-history.length)),...history].slice(-5) : seedTrend
+  const save = () => { if(selected===null)return; setResult(onSave(moods[selected][2])) }
+  return <motion.div className="screen wellbeing-screen" key="wellbeing" {...enter}>
+    <div className="simple-top"><button className="icon-button" aria-label="กลับหน้าหลัก" onClick={goHome}><ArrowRight className="back" size={20}/></button><h2>เช็กความพร้อม</h2><span/></div>
+    <section className="mood-checkin glass"><span className="checkin-kicker">วันนี้เป็นอย่างไรบ้าง?</span><h3>เลือกความรู้สึกตอนนี้</h3><div className="mood-options">{moods.map(([Icon,label,,tone],index)=><button key={label} aria-label={`วันนี้รู้สึก ${label}`} aria-pressed={selected===index} className={`${tone} ${selected===index?'selected':''}`} onClick={()=>{setSelected(index);setResult(null)}}><span><Icon size={25}/></span><small>{label}</small></button>)}</div><button className="save-mood" disabled={selected===null||Boolean(result)} onClick={save}>{result?`บันทึกแล้ว · ${result.level}`:'บันทึกความรู้สึก · รับ 30 แต้ม'}</button></section>
+    <section className="mood-trend glass"><div className="section-title"><div><h3>แนวโน้มช่วงนี้</h3><p>ดูเพื่อเข้าใจจังหวะการเรียนของตัวเอง</p></div><span className={`readiness-pill ${demo.wellbeing.color}`}>{demo.wellbeing.updatedAt?demo.wellbeing.level:'ยังไม่เช็กอิน'}</span></div><div className="mood-trend-points">{trend.map((item,index)=><div key={`${item.label}-${index}`}><span className={item.color}><i/></span><small>{item.label}</small></div>)}</div></section>
+    <section className="care-tip glass"><MascotPose pose="care" label="Bloom ให้กำลังใจ"/><div><small>บทความแนะนำ</small><h3>พักสั้น ๆ แล้วค่อยกลับมาเรียน</h3><p>ลองพักสายตา ดื่มน้ำ และแบ่งงานเป็นช่วงละ 15 นาที</p><button onClick={openArticle}>อ่านต่อ <ArrowRight size={15}/></button></div></section>
+  </motion.div>
+}
+
+const rewardItems = [
+  {name:'ชุดนักสำรวจ',cost:300,category:'ชุดแต่งตัว',preset:'a-0'},
+  {name:'ชุดนักบินอวกาศ',cost:450,category:'ชุดแต่งตัว',preset:'a-7'},
+  {name:'ธีมสวนดอกไม้',cost:250,category:'ธีมโปรไฟล์',icon:'heart'},
+  {name:'ตรานักอ่าน',cost:180,category:'ตราความสำเร็จ',icon:'book'},
+  {name:'ตรานักคิด',cost:220,category:'ตราความสำเร็จ',icon:'brain'},
+  {name:'ธีมแสงอาทิตย์',cost:280,category:'ธีมโปรไฟล์',icon:'star'},
+]
+
+function RewardsScreen({ goHome, points, spendPoints }) {
+  const [category,setCategory] = useState('ทั้งหมด')
+  const visible = rewardItems.filter(item=>category==='ทั้งหมด'||item.category===category)
+  return <motion.div className="screen rewards-screen" key="rewards" {...enter}>
+    <div className="simple-top rewards-top"><button className="icon-button" aria-label="กลับหน้าหลัก" onClick={goHome}><ArrowRight className="back" size={20}/></button><h2>ร้านแลกแต้ม</h2><PointsPill points={points}/></div>
+    <div className="reward-tabs" role="tablist" aria-label="หมวดของรางวัล">{['ทั้งหมด','ชุดแต่งตัว','ธีมโปรไฟล์','ตราความสำเร็จ'].map(label=><button role="tab" aria-selected={category===label} className={category===label?'active':''} key={label} onClick={()=>setCategory(label)}>{label}</button>)}</div>
+    <div className="reward-shop-grid">{visible.map(item=><article key={item.name}><div className="reward-product">{item.preset?<PresetAvatar preset={item.preset} size="reward" label={item.name}/>:<BloomIcon name={item.icon} size="lg" label={item.name}/>}</div><small>{item.category}</small><h3>{item.name}</h3><button disabled={points<item.cost} onClick={()=>spendPoints(item.cost,item.name)}><Star size={12} fill="currentColor"/> {item.cost} แต้ม</button></article>)}</div>
+  </motion.div>
+}
+
 function ProfileScreen({ points = 0, openModal, demo, onClaimDaily }) {
   const [period, setPeriod] = useState('เดือนนี้')
   return <motion.div className="screen profile-screen" key="profile" {...enter}>
@@ -280,15 +321,15 @@ function ProfileScreen({ points = 0, openModal, demo, onClaimDaily }) {
   </motion.div>
 }
 
-function StudentApp({ openModal, notify, points = 0, demo, onCompleteMission, onAIUsage, onClaimDaily }) {
+function StudentApp({ openModal, notify, points = 0, demo, onCompleteMission, onAIUsage, onClaimDaily, onWellbeing, spendPoints }) {
   const [active, setActive] = useState('home')
   const handleMission = (name,reward) => {
-    if (name === 'เช็กความพร้อมการเรียน') return openModal('wellbeing')
+    if (name === 'เช็กความพร้อมการเรียน') return setActive('wellbeing')
     if (name === 'กิจกรรมความสนใจ') return openModal('aptitude')
     if (['อ่าน 20 นาที/วัน','ทดลองวิทย์แสนสนุก'].includes(name)) return onCompleteMission(name,reward)
     openModal('submit',{assignment:name})
   }
-  const screen = active === 'missions' ? <MissionsScreen notify={notify} openRewards={() => openModal('rewards')} goHome={() => setActive('home')} demo={demo} onComplete={handleMission} /> : active === 'ai' ? <AIScreen notify={notify} goHome={() => setActive('home')} demo={demo} onAIUsage={onAIUsage} /> : active === 'profile' ? <ProfileScreen points={points} openModal={openModal} demo={demo} onClaimDaily={onClaimDaily} /> : <HomeScreen points={points} demo={demo} openModal={openModal} showMissions={() => setActive('missions')} openMiniGame={() => openModal('aptitude')} />
+  const screen = active === 'missions' ? <MissionsScreen notify={notify} openRewards={() => setActive('rewards')} goHome={() => setActive('home')} demo={demo} onComplete={handleMission} /> : active === 'ai' ? <AIScreen notify={notify} goHome={() => setActive('home')} demo={demo} onAIUsage={onAIUsage} /> : active === 'profile' ? <ProfileScreen points={points} openModal={openModal} demo={demo} onClaimDaily={onClaimDaily} /> : active === 'wellbeing' ? <WellbeingScreen goHome={()=>setActive('home')} demo={demo} onSave={onWellbeing} openArticle={()=>openModal('info',{title:'พักให้พอ แล้วค่อยไปต่อ',body:'พักสายตา 5 นาที ดื่มน้ำ และเลือกทำงานทีละชิ้น หากยังรู้สึกหนักเกินไป ลองบอกคุณครูหรือผู้ใหญ่ที่ไว้ใจได้'})}/> : active === 'rewards' ? <RewardsScreen goHome={()=>setActive('home')} points={points} spendPoints={spendPoints}/> : <HomeScreen points={points} demo={demo} openModal={openModal} showMissions={() => setActive('missions')} openWellbeing={()=>setActive('wellbeing')} openRewards={()=>setActive('rewards')} openMiniGame={() => openModal('aptitude')} />
   return <div className="student-stage"><div className="aurora a1" /><div className="aurora a2" /><StudentShell active={active} setActive={setActive} openModal={openModal}><AnimatePresence mode="wait">{screen}</AnimatePresence></StudentShell></div>
 }
 
@@ -753,5 +794,5 @@ export default function App() {
   const toggleSound = () => setSoundEnabled(value => { const next=!value; if(next) playSfx('tap', true, .16, sfxVolume); return next })
   const audioSettings = {soundEnabled,setSoundEnabled,sfxVolume,setSfxVolume,musicEnabled,setMusicEnabled,musicVolume,setMusicVolume,musicPlaying,previewMusic:()=>window.dispatchEvent(new Event('edubloom:play-music'))}
   const dataActions = {onExport:exportData,onImport:importData,onReset:resetDemo,onInstall:installApp,canInstall:Boolean(installPrompt),onReview:reviewAssignment,onTeacherAI:recordTeacherAI}
-  return <div className={`app role-${role}`}><RoleSwitch role={role} setRole={changeRole} soundEnabled={soundEnabled} toggleSound={toggleSound} openAudioSettings={()=>openModal('audioSettings')} musicPlaying={musicPlaying}/>{role === 'student' && <BackgroundMusicPlayer enabled={musicEnabled} volume={musicVolume} onPlayingChange={setMusicPlaying}/>}<AnimatePresence mode="wait">{role === 'student' ? <StudentApp key="student" openModal={openModal} notify={notify} points={points} demo={demo} onCompleteMission={completeMission} onAIUsage={recordAIUsage} onClaimDaily={claimDailyReward}/> : <TeacherDashboard key="teacher" openModal={openModal} notify={notify} demo={demo} dataActions={dataActions} />}</AnimatePresence><AnimatePresence>{modal && <DemoModal key="demo-modal" modal={modal} close={() => setModal(null)} notify={notify} points={points} addPoints={addPoints} spendPoints={spendPoints} openModal={openModal} onWellbeing={submitWellbeing} onAptitude={submitAptitude} onCompleteMission={completeMission} onCreateAssignment={createAssignment} onSaveAvatar={saveAvatar} demo={demo} audioSettings={audioSettings}/>} {toast && <Toast key={`toast-${toast.id}`} toast={toast}/>}</AnimatePresence></div>
+  return <div className={`app role-${role}`}><RoleSwitch role={role} setRole={changeRole} soundEnabled={soundEnabled} toggleSound={toggleSound} openAudioSettings={()=>openModal('audioSettings')} musicPlaying={musicPlaying}/>{role === 'student' && <BackgroundMusicPlayer enabled={musicEnabled} volume={musicVolume} onPlayingChange={setMusicPlaying}/>}<AnimatePresence mode="wait">{role === 'student' ? <StudentApp key="student" openModal={openModal} notify={notify} points={points} demo={demo} onCompleteMission={completeMission} onAIUsage={recordAIUsage} onClaimDaily={claimDailyReward} onWellbeing={submitWellbeing} spendPoints={spendPoints}/> : <TeacherDashboard key="teacher" openModal={openModal} notify={notify} demo={demo} dataActions={dataActions} />}</AnimatePresence><AnimatePresence>{modal && <DemoModal key="demo-modal" modal={modal} close={() => setModal(null)} notify={notify} points={points} addPoints={addPoints} spendPoints={spendPoints} openModal={openModal} onWellbeing={submitWellbeing} onAptitude={submitAptitude} onCompleteMission={completeMission} onCreateAssignment={createAssignment} onSaveAvatar={saveAvatar} demo={demo} audioSettings={audioSettings}/>} {toast && <Toast key={`toast-${toast.id}`} toast={toast}/>}</AnimatePresence></div>
 }
