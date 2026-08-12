@@ -3,7 +3,7 @@ import {
   AlertCircle, ArrowRight, Bell, BookOpen, Bot, BrainCircuit, CalendarDays,
   Check, CheckCircle2, ChevronDown, ClipboardCheck, Clock3, Download, FileText, Gift,
   GraduationCap, Heart, Home, LayoutDashboard, Leaf, Menu, MessageCircle,
-  Camera, Hand, ImagePlus, Laptop, Mic, MoreHorizontal, Music2, Paperclip, Search, Send, Settings, Sprout, Star,
+  Camera, Hand, ImagePlus, Laptop, Mic, MoreHorizontal, Music2, Palette, Paperclip, Search, Send, Settings, Sprout, Star,
   Target, Trophy, Upload, UserRound, UsersRound, XCircle, RotateCcw, History, Volume2, VolumeX, Shuffle,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -295,7 +295,7 @@ function StudentApp({ openModal, notify, points = 0, demo, onCompleteMission, on
 const teacherNav = [[LayoutDashboard, 'ภาพรวมห้องเรียน'], [UsersRound, 'นักเรียน'], [ClipboardCheck, 'การบ้านและตาราง'], [BookOpen, 'การเรียนรู้'], [Heart, 'ความพร้อมนักเรียน'], [Bot, 'BloomAI สำหรับครู'], [FileText, 'รายงานและส่งออก']]
 
 function TeacherSidebar({ active, onSelect }) {
-  return <aside className="sidebar"><Brand /><nav>{teacherNav.map(([Icon, label], i) => <button className={active === i ? 'active' : ''} key={label} onClick={() => onSelect(i, label)}><Icon size={19} /><span>{label}</span>{i === 4 && <i>2</i>}</button>)}</nav><button className="sidebar-settings" onClick={() => onSelect(7, 'ตั้งค่า')}><Settings size={19} /> ตั้งค่า</button><div className="teacher-mini"><Avatar small /><div><b>ครูศิริพร</b><small>ครูประจำชั้น ม.2/3</small></div><MoreHorizontal size={17} /></div></aside>
+  return <aside className="sidebar"><Brand /><nav>{teacherNav.map(([Icon, label], i) => <button className={active === i ? 'active' : ''} key={label} onClick={() => onSelect(i, label)}><Icon size={19} /><span>{label}</span>{i === 4 && <i>2</i>}</button>)}</nav><button className={`sidebar-brand-kit ${active===7?'active':''}`} onClick={() => onSelect(7, 'Brand Kit')}><Palette size={19} /> <span>Brand Kit</span></button><button className={`sidebar-settings ${active===8?'active':''}`} onClick={() => onSelect(8, 'ตั้งค่า')}><Settings size={19} /> <span>ตั้งค่า</span></button><div className="teacher-mini"><Avatar small /><div><b>ครูศิริพร</b><small>ครูประจำชั้น ม.2/3</small></div><MoreHorizontal size={17} /></div></aside>
 }
 
 const summaryCards = [
@@ -452,6 +452,27 @@ function ReportsWorkspace({ notify }) {
   return <motion.div className="teacher-workspace" {...enter}><WorkspaceHeader title="รายงานและส่งออก" description="เตรียมข้อมูลสำหรับครู ผู้บริหาร และการประชุมผู้ปกครอง" action={`รูปแบบ ${format}`} Icon={FileText} onAction={()=>setFormat(format==='PDF'?'Excel':'PDF')}/><div className="report-grid">{reports.map(([title,meta,Icon])=><article key={title}><span><Icon size={22}/></span><div><h3>{title}</h3><p>{meta}</p></div><button onClick={()=>downloadReport(title)}>ดาวน์โหลด {format}</button></article>)}</div></motion.div>
 }
 
+function BrandKitWorkspace({ notify }) {
+  const colors = [['Bloom Green','#15803D'],['Leaf Green','#2FAE47'],['Sun Yellow','#F4C542'],['Soft Mint','#F0FDF4'],['Ink','#173022'],['White','#FFFFFF']]
+  const downloadKit = () => {
+    const kit = {brand:'EduBloom',tagline:'เรียนรู้ เติบโต อย่างเข้าใจ',colors:Object.fromEntries(colors),font:'Noto Sans Thai',assets:['/bloom-mascot.png','/bloom-poses.png','/bloom-icons.png']}
+    const url=URL.createObjectURL(new Blob([JSON.stringify(kit,null,2)],{type:'application/json'}))
+    const link=document.createElement('a'); link.href=url; link.download='edubloom-brand-kit.json'; link.click(); URL.revokeObjectURL(url)
+    notify('ดาวน์โหลด Brand Kit แล้ว','success')
+  }
+  const copyColor = async (hex) => { try { await navigator.clipboard.writeText(hex); notify(`คัดลอก ${hex} แล้ว`,'success') } catch { notify(`สี ${hex}`,'info') } }
+  return <motion.div className="teacher-workspace brand-kit-page" {...enter}>
+    <WorkspaceHeader title="EduBloom Brand Kit" description="โลโก้ สี ตัวอักษร และมาสคอต" action="ดาวน์โหลด Brand Kit" Icon={Download} onAction={downloadKit}/>
+    <section className="brand-kit-hero workspace-card"><div className="brand-lockup"><img src="/bloom-mascot.png" alt="Bloom mascot"/><div><b>EduBloom</b><span>เรียนรู้ เติบโต อย่างเข้าใจ</span></div></div><div className="brand-hero-actions"><a href="/bloom-mascot.png" download><Download size={16}/> โลโก้ PNG</a><a href="/bloom-poses.png" download><Download size={16}/> มาสคอต</a></div></section>
+    <div className="brand-kit-grid">
+      <section className="workspace-card brand-colors"><div className="brand-section-title"><span>01</span><div><h3>สีประจำแบรนด์</h3><p>แตะสีเพื่อคัดลอกรหัส</p></div></div><div className="brand-swatch-grid">{colors.map(([name,hex])=><button key={hex} onClick={()=>copyColor(hex)} aria-label={`คัดลอกสี ${name} ${hex}`}><i style={{background:hex}}/><span><b>{name}</b><small>{hex}</small></span></button>)}</div></section>
+      <section className="workspace-card brand-type"><div className="brand-section-title"><span>02</span><div><h3>ตัวอักษร</h3><p>Noto Sans Thai</p></div></div><div className="type-sample"><b>เรียนรู้ เติบโต</b><span>เด็กทุกคนเติบโตได้ในจังหวะของตัวเอง</span><small>ก ข ค · A B C · 1 2 3</small></div><div className="type-weights"><span>Regular 400</span><span>Medium 500</span><span>Semibold 600</span><span>Bold 700</span></div></section>
+      <section className="workspace-card brand-mascot"><div className="brand-section-title"><span>03</span><div><h3>Bloom</h3><p>เพื่อนเรียนรู้ของเด็ก</p></div></div><div className="mascot-showcase">{['wave','care','think'].map(pose=><div key={pose}><MascotPose pose={pose} label={`Bloom ท่า ${pose}`}/></div>)}</div><a href="/bloom-icons.png" download><Download size={16}/> ดาวน์โหลดไอคอน</a></section>
+      <section className="workspace-card brand-voice"><div className="brand-section-title"><span>04</span><div><h3>น้ำเสียง</h3><p>อ่อนโยน ชัดเจน ให้กำลังใจ</p></div></div><div className="voice-list"><span><CheckCircle2 size={16}/><b>พูดสั้นและเข้าใจง่าย</b></span><span><CheckCircle2 size={16}/><b>ชวนลอง ไม่กดดัน</b></span><span><CheckCircle2 size={16}/><b>ให้ครูและเด็กตัดสินใจเอง</b></span></div></section>
+    </div>
+  </motion.div>
+}
+
 function SettingsWorkspace({ notify, onExport, onImport, onReset, onInstall, canInstall }) {
   const [settings, setSettings] = useState({notifications:true,weekly:true,aiTopics:true,reduced:false})
   const [showImport,setShowImport] = useState(false)
@@ -467,6 +488,7 @@ function TeacherWorkspaceRouter({ activeNav, openModal, notify, demo, dataAction
   if (activeNav === 4) return <WellbeingWorkspace openModal={openModal} notify={notify} demo={demo}/>
   if (activeNav === 5) return <AIWorkspace notify={notify} demo={demo} onTeacherAI={dataActions.onTeacherAI}/>
   if (activeNav === 6) return <ReportsWorkspace notify={notify}/>
+  if (activeNav === 7) return <BrandKitWorkspace notify={notify}/>
   return <SettingsWorkspace notify={notify} {...dataActions}/>
 }
 
@@ -477,7 +499,7 @@ function TeacherDashboard({ openModal, notify, demo, dataActions }) {
   const [mobileNav, setMobileNav] = useState(false)
   const selectNav = (index, label) => { setActiveNav(index); setMobileNav(false); notify(`เปิดเมนู ${label}`, 'info') }
   return <motion.div className="teacher-app" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .45 }}><TeacherSidebar active={activeNav} onSelect={selectNav} /><main className="dashboard">
-    <header className="dash-top"><div className="mobile-brand"><Brand compact /></div><button className="class-picker" onClick={() => setSelectedClass(value => value === 'ม.2/3' ? 'ม.1/2' : 'ม.2/3')}>{selectedClass} <span>โรงเรียนศรีวิทยา</span><ChevronDown size={15} /></button><div className="top-actions"><button aria-label="ค้นหานักเรียน" onClick={() => openModal('search')}><Search size={19} /></button><button className="has-dot" aria-label="การแจ้งเตือนครู" onClick={() => openModal('notifications')}><Bell size={19} /><i /></button><Avatar small /><div><b>ครูศิริพร</b><small>ครูประจำชั้น</small></div><button className="hamburger" aria-label="เมนูมือถือ" aria-expanded={mobileNav} onClick={() => setMobileNav(value=>!value)}><Menu size={20} /></button></div>{mobileNav&&<motion.nav className="teacher-mobile-nav" initial={{opacity:0,y:-8}} animate={{opacity:1,y:0}}>{teacherNav.map(([Icon,label],i)=><button key={label} className={activeNav===i?'active':''} onClick={()=>selectNav(i,label)}><Icon size={18}/>{label}</button>)}<button className={activeNav===7?'active':''} onClick={()=>selectNav(7,'ตั้งค่า')}><Settings size={18}/>ตั้งค่า</button></motion.nav>}</header>
+    <header className="dash-top"><div className="mobile-brand"><Brand compact /></div><button className="class-picker" onClick={() => setSelectedClass(value => value === 'ม.2/3' ? 'ม.1/2' : 'ม.2/3')}>{selectedClass} <span>โรงเรียนศรีวิทยา</span><ChevronDown size={15} /></button><div className="top-actions"><button aria-label="ค้นหานักเรียน" onClick={() => openModal('search')}><Search size={19} /></button><button className="has-dot" aria-label="การแจ้งเตือนครู" onClick={() => openModal('notifications')}><Bell size={19} /><i /></button><Avatar small /><div><b>ครูศิริพร</b><small>ครูประจำชั้น</small></div><button className="hamburger" aria-label="เมนูมือถือ" aria-expanded={mobileNav} onClick={() => setMobileNav(value=>!value)}><Menu size={20} /></button></div>{mobileNav&&<motion.nav className="teacher-mobile-nav" initial={{opacity:0,y:-8}} animate={{opacity:1,y:0}}>{teacherNav.map(([Icon,label],i)=><button key={label} className={activeNav===i?'active':''} onClick={()=>selectNav(i,label)}><Icon size={18}/>{label}</button>)}<button className={activeNav===7?'active':''} onClick={()=>selectNav(7,'Brand Kit')}><Palette size={18}/>Brand Kit</button><button className={activeNav===8?'active':''} onClick={()=>selectNav(8,'ตั้งค่า')}><Settings size={18}/>ตั้งค่า</button></motion.nav>}</header>
     <div className="dash-content">{activeNav === 0 ? <><div className="dash-title"><div><h1>ภาพรวมห้องเรียน {selectedClass}</h1><p>นักเรียนทั้งหมด 40 คน · ข้อมูลอัปเดตล่าสุดวันนี้ 09:30</p></div><button onClick={() => setPeriod(value => value === 'สัปดาห์นี้' ? 'เดือนนี้' : 'สัปดาห์นี้')}><CalendarDays size={17} /> {period} {period === 'สัปดาห์นี้' ? '(13–19 พ.ค. 2569)' : '(พฤษภาคม 2569)'}<ChevronDown size={14}/></button></div>
       <div className="summary-grid">{summaryCards.map((d,i)=><SummaryCard key={d[1]} data={d} index={i} onOpen={() => setActiveNav(i === 0 ? 1 : i === 3 ? 4 : 2)}/>)}</div>
       <div className="dashboard-grid top-grid"><FollowUp openStudent={(name) => openModal('student', {name})} openAll={() => setActiveNav(4)} /><LearningProgress notify={notify} openReport={() => setActiveNav(3)} /><AssignmentStatus openAssignments={() => setActiveNav(2)} /></div>
