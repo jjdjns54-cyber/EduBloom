@@ -435,3 +435,8 @@ button svg{display:block;flex:0 0 auto}
 .game-cards button{min-height:66px}.game-cards button.selected{border-color:#3eaf51;background:linear-gradient(135deg,#effaef,#fffbe8);box-shadow:0 8px 18px rgba(43,135,58,.1)}.talent-badges{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:10px 0}.talent-badges span{display:flex;align-items:center;gap:5px;padding:7px 9px;border-radius:999px;background:#eef8ef;color:var(--green-dark);font-size:8px;font-weight:800}.talent-badges span:last-child{background:#fff5ce;color:#937000}.discovery-result h2{font-size:24px}
 @media(max-width:380px){.quest-map span{width:24px;height:24px}.quest-map span:not(:last-child):after{left:20px}.quiz-hud{gap:5px}.quiz-hud>span,.quiz-hud>b,.quiz-hud>strong{font-size:8px}.game-map>span small{font-size:6px}}
 @media(prefers-reduced-motion:reduce){.reward-chest{animation:none!important}.life-meter svg{transition:none}}
+
+@media(max-width:760px){
+  .student-main{overflow-x:hidden!important;overscroll-behavior-x:none;touch-action:pan-y}
+  .mission-filter-tabs,.reward-tabs{flex-wrap:wrap;overflow-x:hidden!important;overscroll-behavior-x:none;touch-action:pan-y}
+}
