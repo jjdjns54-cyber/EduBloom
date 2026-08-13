@@ -1,4 +1,4 @@
-const CACHE = 'edubloom-offline-v17'
+const CACHE = 'edubloom-offline-v18'
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/bloom-mascot.png', '/avatar-assets/wardrobe-collection-a.png', '/avatar-assets/wardrobe-collection-b.png', '/avatar-assets/wardrobe-collection-c.png', '/avatar-assets/wardrobe-collection-d.png', '/avatar-assets/wardrobe-collection-e.png']
 
 self.addEventListener('install', event => {
